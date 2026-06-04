@@ -69,7 +69,7 @@ vector<Token> Lexer::generateTokens(){
             switch(currentChar){
                 case '=' : 
                     currentIndex++;
-                    if(currentIndex < inputCode.length() && inputCode[currentIndex] == '-'){
+                    if(currentIndex < inputCode.length() && inputCode[currentIndex] == '='){
                         tokenList.push_back({TokenKind::DOUBLE_EQUAL, "#"});
                     }
                     else{

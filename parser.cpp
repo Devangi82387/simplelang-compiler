@@ -91,19 +91,44 @@ void VariableDeclaration::generateCode(ostream& out){
 IfStatement::IfStatement(shared_ptr<ASTNode> conditionNode, shared_ptr<ASTNode> ifBranch, shared_ptr<ASTNode> elseBranch)
 : conditionNode(conditionNode), ifBranch(ifBranch), elseBranch(elseBranch){}
 
+// void IfStatement::generateCode(ostream& out){
+//     conditionNode->generateCode(out);
+//     out<< "jnz %ELSE_LABEL" <<endl;
+    
+//     ifBranch->generateCode(out);
+//     out<< "jmp %END_IF" <<endl;
+//     out<< "ELSE_LABEL:" <<endl;
+    
+//     if(elseBranch){
+//         elseBranch->generateCode(out);
+//     }
+    
+//     out<<"END_IF:" <<endl;
+// }
+
 void IfStatement::generateCode(ostream& out){
+    static int labelCounter = 0;
+
+    int currentLabel = labelCounter++;
+
+    string elseLabel = "ELSE_" + to_string(currentLabel);
+    string endLabel  = "END_IF_" + to_string(currentLabel);
+
     conditionNode->generateCode(out);
-    out<< "jnz %ELSE_LABEL" <<endl;
-    
+
+    out << "jnz %" << elseLabel << endl;
+
     ifBranch->generateCode(out);
-    out<< "jmp %END_IF" <<endl;
-    out<< "ELSE_LABEL:" <<endl;
-    
+
+    out << "jmp %" << endLabel << endl;
+
+    out << elseLabel << ":" << endl;
+
     if(elseBranch){
         elseBranch->generateCode(out);
     }
-    
-    out<<"END_IF:" <<endl;
+
+    out << endLabel << ":" << endl;
 }
 
 void BlockStatement::addStatement(shared_ptr<ASTNode> statement){
@@ -297,13 +322,6 @@ void Parser::consumeToken(TokenKind expectedKind, string errorMessage){
         throw runtime_error("wrong token found");
     }
 }
-
-
-
-
-
-
-
 
 
 
